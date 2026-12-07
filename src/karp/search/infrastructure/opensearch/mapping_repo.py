@@ -8,7 +8,7 @@ from typing import Any, Iterable
 
 from karp.globals import os_client
 from karp.lex.infrastructure.sql import resource_repository
-from karp.main.errors import FieldDoesNotExist, IncompatibleResources, SortError
+from karp.main.errors import FieldDoesNotExist, IncompatibleResources, KarpError, SortError
 
 logger = logging.getLogger("karp")
 
@@ -174,8 +174,12 @@ def aliases_to_indices(aliases: list[str]) -> list[str]:
     return [aliases_to_dict[alias] for alias in aliases]
 
 
+@functools.cache
 def alias_to_index(alias: str) -> str:
-    return aliases_to_indices([alias])[0]
+    try:
+        return aliases_to_indices([alias])[0]
+    except KeyError:
+        raise KarpError(f"No index found for {alias}") from None
 
 
 @functools.cache
