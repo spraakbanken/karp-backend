@@ -69,6 +69,10 @@ def get_regexp_object(field, val):
     )
 
 
+def get_wildcard_object(field, val):
+    return opensearchpy.Q("wildcard", **{field: {"value": val}})
+
+
 @pytest.mark.parametrize(
     "q,expected",
     [
@@ -91,12 +95,12 @@ def get_regexp_object(field, val):
         ("missing|test", opensearchpy.Q("bool", must_not=opensearchpy.Q("exists", field="test"))),
         (
             'startswith|pos|"nn"',
-            get_regexp_object("pos", "nn.*"),
+            get_wildcard_object("pos", "nn*"),
         ),
-        ('endswith|pos|"nn"', get_regexp_object("pos", ".*nn")),
+        ('endswith|pos|"nn"', get_wildcard_object("pos", "*nn")),
         (
             'contains|pos|"nn"',
-            get_regexp_object("pos", ".*nn.*"),
+            get_wildcard_object("pos", "*nn*"),
         ),
         ('gt|val|"lok"', opensearchpy.Q("range", val={"gt": "lok"})),
         ("gte|val|2", opensearchpy.Q("range", val={"gte": 2})),

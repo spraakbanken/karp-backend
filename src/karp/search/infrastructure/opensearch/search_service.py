@@ -2,7 +2,7 @@ import logging
 import re
 import uuid
 from collections import defaultdict
-from typing import Iterable
+from typing import Iterable, Self
 
 import opensearchpy
 from tatsu import exceptions as tatsu_exc
@@ -187,11 +187,11 @@ class EsQueryBuilder(NodeWalker):
         elif op == "regexp":
             return self.regexp(field_path, field, arg)
         elif op == "contains":
-            return self.regexp(field_path, field, f".*{arg}.*")
+            return self.wildcard(field_path, field, f"*{self.wildcard_escape(arg)}*")
         elif op == "startswith":
-            return self.regexp(field_path, field, f"{arg}.*")
+            return self.wildcard(field_path, field, f"{self.wildcard_escape(arg)}*")
         elif op == "endswith":
-            return self.regexp(field_path, field, f".*{arg}")
+            return self.wildcard(field_path, field, f"*{self.wildcard_escape(arg)}")
         elif op in ["gt", "gte", "lt", "lte"]:
             return self.wrap_nested(field_path, opensearchpy.Q("range", **{field_path: {op: arg}}))
 
@@ -200,10 +200,20 @@ class EsQueryBuilder(NodeWalker):
             raise ValueError("Query type only allowed on text and keyword")
         q = opensearchpy.Q(
             "query_string",
+            # TODO more characters need to be escaped
             query="/" + regexp.replace("/", "\\/") + "/",
             fields=[field_path],
             lenient=True,
         )
+        return self.wrap_nested(field_path, q)
+
+    def wildcard_escape(self: Self, qs: str) -> str:
+        return qs.replace("*", "\\*").replace("?", "\\?")
+
+    def wildcard(self, field_path, field, qs):
+        if field.type not in ["text", "keyword"]:
+            raise ValueError("Query type only allowed on text and keyword")
+        q = opensearchpy.Q("wildcard", **{field_path: {"value": qs}})
         return self.wrap_nested(field_path, q)
 
     def match_text(self, field_path, query, phrase=False):
