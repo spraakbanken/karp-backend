@@ -11,7 +11,6 @@ from karp.lex.application import search_queries
 from karp.lex.domain.errors import ResourceNotFound
 from karp.lex.infrastructure.sql import resource_repository
 from karp.search.domain import QueryRequest
-from karp.search.domain.highlight_param import HighlightParam
 
 from .. import schemas
 
@@ -105,11 +104,9 @@ def query(
         For example, to fetch only the field `baseform` in the entry, use: `?path=entry.baseform`
         If the selected field is an array, the result will also be wrapped in an array.""",
     ),
-    highlight: HighlightParam = Query(
-        HighlightParam.false,
-        description="""Adds which fields the query matched and a small hit context with `<em>` wrapped around the match.
-                        For compatibility reasons the values are true/new/false. true gives an older version of the highlight and
-                        new gives the future format, which includes indices for lists.""",
+    highlight: bool = Query(
+        False,
+        description="""Adds which fields the query matched and a small hit context with `<em>` wrapped around the match.""",
     ),
     user: auth.User = Depends(deps.get_user_optional),
 ):

@@ -1,7 +1,6 @@
 import logging
 from dataclasses import dataclass, field
 
-from karp.search.domain.highlight_param import HighlightParam
 from karp.search.domain.query_dsl.karp_query_model import ModelBase
 
 logger = logging.getLogger(__name__)
@@ -14,7 +13,7 @@ class QueryRequest:
     from_: int = 0
     size: int | None = 25
     lexicon_stats: bool = True
-    highlight: HighlightParam = field(default_factory=lambda: HighlightParam.false)
+    highlight: bool = False
     sort: list[str] = field(default_factory=list)
     path: str | None = None
 

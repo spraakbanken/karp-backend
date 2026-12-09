@@ -13,7 +13,6 @@ from karp.foundation.json import get_path
 from karp.globals import os_client
 from karp.main.errors import KarpError, QueryParserError
 from karp.search.domain import QueryRequest
-from karp.search.domain.highlight_param import HighlightParam
 from karp.search.domain.query_dsl.karp_query_model import KarpQueryModelBuilderSemantics, ModelBase
 from karp.search.domain.query_dsl.karp_query_parser import KarpQueryParser
 from karp.search.infrastructure.opensearch import mapping_repo as es_mapping_repo
@@ -305,7 +304,7 @@ def _build_search(query: QueryRequest):
                 model = query.q
             else:
                 model = parser.parse(query.q)
-            builder = EsQueryBuilder(query.resources, highlight=query.highlight != HighlightParam.false)
+            builder = EsQueryBuilder(query.resources, highlight=query.highlight)
             es_query = builder.walk(model)
             field_name_collector = EsFieldNameCollector()
             field_names = field_name_collector.walk(model)
@@ -350,7 +349,7 @@ def _build_search(query: QueryRequest):
     return s
 
 
-def _format_result(response, path: str | None = None, highlight: HighlightParam = HighlightParam.false):
+def _format_result(response, path: str | None = None, highlight: bool = False):
     def format_nested_highlight(result_tree) -> dict[str, list[str]]:
         """
         recursively find the innermost inner_hits which contain highlights and list index values
@@ -397,32 +396,24 @@ def _format_result(response, path: str | None = None, highlight: HighlightParam 
             "id": entry.meta.id,
             "entry": dict_entry,
         }
-        if highlight != HighlightParam.false:
+        if highlight:
+            # this dict can contain highlights which will be replaced by inner hits
             highlight_res = entry.meta.highlight.to_dict() if hasattr(entry.meta, "highlight") else {}
 
             if hasattr(entry.meta, "inner_hits"):
-                # group the inner_hits by the path without indices
                 inner_hits_highlights = defaultdict(dict)
                 for highlight_path, highlight_item in format_nested_highlight(entry).items():
-                    # for now, remove the "global" highlighting and replace with the one from inner_hits
+                    # remove the "global" highlighting and replace with the one from inner_hits
                     path_wo_indices = remove_indices_from_path(highlight_path)
+                    # group the inner_hits by the path without indices
                     inner_hits_highlights[path_wo_indices][highlight_path] = highlight_item
 
-                # remove duplicates from the outer highlighting
                 for path_wo_indices in inner_hits_highlights.keys():
+                    # remove duplicates from the outer highlighting
                     highlight_res.pop(path_wo_indices, None)
 
-                # for compatibility reasons, if HighlightParam.true, use older format without indices
-                # this can be removed when frontend has updated to use the new format with indices.
-                if highlight == HighlightParam.true:
-                    for path_wo_indices, val in inner_hits_highlights.items():
-                        # flatten for path_wo_indices
-                        highlight_res[path_wo_indices] = [
-                            inner_highlight for inner_highlights in val.values() for inner_highlight in inner_highlights
-                        ]
-                else:
-                    for val in inner_hits_highlights.values():
-                        highlight_res.update(val)
+                for val in inner_hits_highlights.values():
+                    highlight_res.update(val)
             if highlight_res:
                 # only add key if there are highlights
                 res["highlight"] = highlight_res
