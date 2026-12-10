@@ -6,7 +6,7 @@ set -e
 PORT="${PORT:-8000}"
 NUM_WORKERS="${NUM_WORKERS:-1}"
 
-exec uv run gunicorn 'karp.api.main:create_app()' \
+exec ${VIRTUAL_ENV}/bin/gunicorn 'karp.api.main:create_app()' \
 	--control-socket ${run_dir}/gunicorn.ctl \
 	--worker-class asgi \
 	--workers ${NUM_WORKERS} \
