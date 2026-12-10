@@ -7,5 +7,5 @@ if [ ! -e run/gunicorn.ctl ]; then
 	exit 1
 fi
 
-uv run gunicornc -s ${run_dir}/gunicorn.ctl -c "reload"
+$VIRTUAL_ENV/bin/gunicornc -s ${run_dir}/gunicorn.ctl -c "reload"
 
