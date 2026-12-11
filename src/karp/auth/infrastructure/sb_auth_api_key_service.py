@@ -4,7 +4,7 @@ from typing import Any, Final, Mapping
 
 from karp.auth.domain.errors import ApiKeyError
 from karp.auth.domain.user import User
-from karp.main.config import env
+from karp.config import env
 
 _sbauth_api_key: Final[str] = env("SBAUTH_API_KEY", None)
 _sbauth_url: Final[str] = env("SBAUTH_URL", None)

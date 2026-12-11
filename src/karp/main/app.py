@@ -3,9 +3,8 @@ import typing
 from dataclasses import dataclass
 from logging.config import dictConfig
 
+from karp.config import env
 from karp.globals import create_db_engine, create_es
-
-from .config import env
 
 logger = logging.getLogger(__name__)
 

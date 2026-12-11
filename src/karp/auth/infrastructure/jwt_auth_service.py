@@ -10,7 +10,7 @@ import jwt.exceptions as jwte
 
 from karp.auth.domain.errors import ExpiredToken, TokenError
 from karp.auth.domain.user import User
-from karp.main.config import env
+from karp.config import env
 
 logger = logging.getLogger(__name__)
 

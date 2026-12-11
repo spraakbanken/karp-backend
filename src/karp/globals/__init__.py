@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import URL, Engine, create_engine
 from sqlalchemy.orm import Session
 
-from karp.main.config import DATABASE_URL, env
+from karp.config import DATABASE_URL, env
 
 __all__ = ["es", "session"]
 

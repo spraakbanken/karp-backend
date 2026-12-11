@@ -2,7 +2,7 @@ import logging
 import subprocess
 from pathlib import Path
 
-from karp.main import config
+from karp import config
 from karp.main.errors import KarpError
 
 logger = logging.getLogger(__name__)

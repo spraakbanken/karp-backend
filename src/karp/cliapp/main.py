@@ -26,7 +26,7 @@ def create_app():
 
         ctx.with_resource(new_session())
 
-    subapps.add_subapps(app)
+        subapps.add_subapps(app)
 
     return app
 

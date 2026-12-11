@@ -9,11 +9,9 @@ import pytest
 from fastapi import FastAPI
 from starlette.testclient import TestClient
 
-# TODO do not reorder these, fix deps
-from karp.main.config import env  # isort: skip
-from karp.globals import new_session  # isort: skip
-from karp import auth, resource_commands  # isort: skip
-
+from karp import auth, resource_commands
+from karp.config import env
+from karp.globals import new_session
 from karp.lex.domain.value_objects import ResourceConfig
 from karp.search.infrastructure.opensearch import mapping_repo
 from tests import common_data, utils

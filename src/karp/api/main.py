@@ -9,14 +9,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
-from karp import main
+from karp import config, main
 from karp.api.routes import register_routes
 from karp.auth import errors as auth_errors
 from karp.foundation import errors as foundation_errors
 from karp.globals import new_session
 from karp.lex.application import resource_queries
 from karp.lex.domain import errors as lex_errors
-from karp.main import config
 from karp.main.errors import ClientErrorCodes, UserError
 from karp.plugins import plugin
 
