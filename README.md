@@ -28,6 +28,8 @@ The resource configuration is documented [here](docs/resource-config.md).
 
 There is also a tutorial describing [creation of a resource](docs/add-resource.md).
 
+See [CLI plugins](#cli-plugins) for information about how to extend the CLI.
+
 ## Web API
 
 The API documentation for the latest version is available [here](https://ws.spraakbanken.gu.se/docs/karp).
@@ -51,10 +53,6 @@ also available through the API.
 Searching is done with our [custom query language](https://ws.spraakbanken.gu.se/docs/karp#tag/Searching).
 
 Searching supports sorting and pagination.
-
-## Versions
-
-This is the version 7 of Karp backend, [for the legacy version (v5)](https://github.com/spraakbanken/karp-backend-v5).
 
 ## Dependencies
 
@@ -161,6 +159,36 @@ changes to resources. To achieve this, `RESOURCE_UPDATE_HOOK` can be set to a sc
 all the backends.
 
 The value of `RESOURCE_UPDATE_HOOK` must be a single executable. The command will run in the same directory as the main process (use an absolute path if needed).
+
+## CLI plugins
+
+`karp-cli` has support to run any script within Karp using `karp-cli repl <path-to-script>`. To send
+options to the script simply affix `--` to avoid that `karp-cli` tries to process the options.
+
+For more advanced use cases, for example if extra dependencies are needed, it is possible to
+install a plugin. The plugin CLI must use Typer and define a subapp. Add the subapp as an entry point
+to the plugin's `pyproject.toml`:
+
+```
+[project.entry-points."karp.cli.plugin"]
+"name-of-plugin" = "<package>:<name-of-subapp>"
+```
+
+For example, if the subapp is located in `src/my_plugin/main.py` and defined as:
+```
+my_subapp = typer.Typer(name="my-plugin-subapp")
+```
+
+add: `"my-plugin" = "my_plugin.main:my_subapp"`
+
+Then install it using uv: `uv pip install (-e) <path-to-plugin>`. This step
+must be redone if calling `uv sync`, but it is also possible to call `uv sync --inexact`
+to avoid removing unlisted dependencies.
+
+Now you can invoke: `karp-cli my-plugin-subapp`.
+
+For performance reasons, the plugins are not listed when calling `karp-cli --help`, but
+`karp-cli my-plugin-subapp --help` works as expected.
 
 ## Create test resources
 

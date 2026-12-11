@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from enum import IntEnum, global_enum
 from functools import wraps
 from graphlib import CycleError, TopologicalSorter
+from importlib.metadata import entry_points as entry_points
 from typing import Callable, Dict, Iterable, Iterator, Optional, Type
 
 from karp.foundation.batch import batch_items
-from karp.foundation.entry_points import entry_points
 from karp.foundation.json import (
     del_path,
     expand_path,
@@ -126,7 +126,7 @@ def register_plugin_entry_point(entry_point):
     plugin_registry[entry_point.name] = load_plugin
 
 
-for entry_point in entry_points("karp.plugin"):
+for entry_point in entry_points(group="karp.plugin"):
     register_plugin_entry_point(entry_point)
 
 

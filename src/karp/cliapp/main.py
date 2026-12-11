@@ -18,15 +18,20 @@ def create_app():
         if "--help" in sys.argv and "repl" not in sys.argv:
             return
 
+        from karp.globals import new_session
         from karp.main import bootstrap_app
 
         bootstrap_app()
 
-        from karp.globals import new_session
-
         ctx.with_resource(new_session())
 
-        subapps.add_subapps(app)
+    from importlib.metadata import entry_points as entry_points
+
+    subapps.add_subapps(app)
+
+    # add CLI plugins
+    for entry_point in entry_points(group="karp.cli.plugin"):
+        app.add_typer(entry_point.load())
 
     return app
 
